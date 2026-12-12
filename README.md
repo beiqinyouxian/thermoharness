@@ -1,8 +1,12 @@
 # thermoharness
 
-V4 uses separate visible and thermal frames for grounding in the visible frame's 0–1000 coordinate system. Binary questions can request one detailed crop.
+This branch defaults to V9. The earlier architectures remain available as `--condition thermoharness_v4` and `--condition thermoharness_v8`.
 
-The benchmark and Python API default to V8. Select V4 with `--condition thermoharness_v4` or V8 with `--condition thermoharness_v8`. V8 answers visible-only and source-colored thermal questions in a single pass. Paired grounding can re-examine the full visible frame after an empty or invalid box.
+* For paired questions with a source-colored thermal display, V9 keeps both original views. It estimates outline and heatmap offsets separately, checks for a scale bar, and can add a map of relative thermal extremes. It uses a single inference step. The display scores do not measure absolute temperature.
+* For paired grounding with scalar thermal data and an RGB long side up to 1,024 pixels, V9 registers thermal contrast into the visible frame and enlarges the result. This can increase visual token usage. Other grounding requests retain V8's full views and its retry after an unusable box.
+* Original RGB-only questions and scalar thermal questions use the V8 path. V4 remains available for crop-based QA and the original two-frame grounding protocol.
+
+Install NumPy and OpenCV (for example, `pip install numpy opencv-python-headless`) for pixel-derived evidence. Without them, QA still uses the question-specific instructions and the original views. Grounding falls back to V8.
 
 [Version history and evaluation](VERSIONS.md)
 
@@ -53,19 +57,35 @@ python3 -m thermoharness.scripts.run_pilot_50 \
 
 for dataset in dv500 rgbth rgbt_ground; do
   python3 -m thermoharness.scripts.run_benchmark \
-    --dataset "$dataset" --client openai --condition thermoharness_v8 \
-    --no-save-thumbnails --out "runs/${dataset}-v8.jsonl"
+    --dataset "$dataset" --client openai --condition thermoharness_v9 \
+    --no-save-thumbnails --out "runs/${dataset}-v9.jsonl"
 done
 
-python3 -m thermoharness.scripts.eval_metrics runs/*-v8.jsonl --out runs/metrics.json
+python3 -m thermoharness.scripts.eval_metrics runs/*-v9.jsonl --out runs/metrics.json
 python3 -m thermoharness.scripts.export_html_report runs/pilot.jsonl --out runs/pilot.html
 ```
 
-The pilot uses 16 DV questions, 9 RGB-Th pairs, 8 RGB-Th controls and 17 stratified grounding expressions. Use `--use-tiff` for DV page zero, `--subset pair` or `--subset rgb_only` for RGB-Th, and `--split val --sources flir m3fd mfad` for grounding validation. Conditions include `static_rgb`, `static_ir`, `static_dual`, `vanilla_vista`, `thermoharness_v4` and `thermoharness_v8`. RGB-only controls always receive the RGB anchor, including in static conditions. DV-500 retains paired input availability and its original RGB category metadata.
+The pilot uses 16 DV questions, 9 RGB-Th pairs, 8 RGB-Th controls and 17 stratified grounding expressions. Use `--use-tiff` for DV page zero, `--subset pair` or `--subset rgb_only` for RGB-Th, and `--split val --sources flir m3fd mfad` for grounding validation. Baselines include `static_rgb`, `static_ir`, `static_dual` and `vanilla_vista`. RGB-only controls always receive the RGB anchor, including in static conditions. DV-500 retains paired input availability and its original RGB category metadata.
 
 Use one output file per configuration and endpoint. Resume is enabled by default. A complete newline commits an episode. On restart, the reader removes a partial final line and skips completed sample/palette pairs. `--no-resume` replaces the selected checkpoint. Set `--no-save-thumbnails` to minimize disk use. Without thumbnails, HTML image links depend on the source paths being accessible. `run_batch` returns the requested traces in input order and retains them in memory. For large multi-palette experiments, use separate output files per source or palette and aggregate the files together.
 
+## Isolating fusion effects
+
+Run each condition on the **same** paired questions. `thermoharness_v9_rgb` withholds the thermal image and retains the original sample identity for scoring. `thermoharness_v9_raw` supplies both images and the new question-specific instructions, omitting measured geometry, palette cues and the derived image. The full condition uses all available evidence.
+
+```bash
+for mode in thermoharness_v9_rgb thermoharness_v9_raw thermoharness_v9; do
+  python -m thermoharness.scripts.run_benchmark \
+    --dataset rgbth --subset pair --client openai --condition "$mode" \
+    --out "runs/pair-$mode.jsonl" --no-save-thumbnails
+done
+```
+
+For grounding, compare V9 and V9 RGB on the same low-resolution scalar pairs. Both use the same single-view prompt, resize rule and image budget there. The raw condition uses the V8 grounding protocol. The RGB control always suppresses IR and therefore differs from V8 on large frames.
+
 ## Reading the traces
+
+For display-encoded paired QA, `steps[].view_sources` describes model inputs. A derived view is labeled `fusion`. See `view_labels` to distinguish aligned RGB overlays from thermal-only highlights and `display_evidence` for the supplied cues. Grounding records the route, display dimensions, thermal shift and registration weight when applicable.
 
 Each turn records active views, model actions and visual token estimates. Scalar thermal data use page zero. Source-colored thermal images retain their display colors and legend. To run Vanilla with the same thermal display, enable `vanilla_source_display` in the YAML configuration.
 

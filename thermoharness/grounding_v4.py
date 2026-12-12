@@ -78,6 +78,10 @@ async def run_grounding_episode(sample, cfg, client, palette):
                "Normalize each axis independently to integers from 0 to 1000 across the full RGB image, "
                "with the origin at the top left. Return an empty bbox_2d array if the object cannot be localized.")
 
+    return await _answer_grounding(sample, cfg, client, palette, start, views, images, thumbs, thermal_mode, prompt)
+
+
+async def _answer_grounding(sample, cfg, client, palette, start, views, images, thumbs, thermal_mode, prompt):
     ids = [view["view_id"] for view in views]
     visual_cost = sum(view["tokens_est"] for view in views)
     fusion = ShaferEvidenceFusion(("target_present_match", "ambiguous_or_mismatch"),

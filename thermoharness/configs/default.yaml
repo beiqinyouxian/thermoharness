@@ -1,4 +1,4 @@
-condition: thermoharness_v8
+condition: thermoharness_v9
 max_steps: 8
 b_vis: 3
 b_tok: 4096

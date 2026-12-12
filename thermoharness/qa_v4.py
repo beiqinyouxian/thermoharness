@@ -68,6 +68,8 @@ def _preview(image, view_id, label, budget):
 
 def _images(sample, cfg, palette):
     ir_path = sample.ir_path if sample.modality_scope == "rgb_ir" else None
+    if cfg.condition == "thermoharness_v9_rgb":
+        ir_path = None
     buffer = DualImageBuffer(sample.rgb_path, ir_path, palette=palette, source_aware_thermal=True)
     frames = {"rgb": buffer.rgb}
     thermal_mode = None
@@ -85,6 +87,27 @@ def _images(sample, cfg, palette):
     views = [_preview(frame, f"e{i:03d}", labels[key], budget)
              for i, (key, frame) in enumerate(frames.items())]
     return frames, views, thermal_mode
+
+
+def _prepare_question(sample, cfg, palette):
+    frames, views, mode = _images(sample, cfg, palette)
+    control = cfg.condition == "thermoharness_v9_rgb"
+    if (not cfg.condition.startswith("thermoharness_v9") or sample.modality_scope != "rgb_ir"
+            or (not control and mode != "source_color")):
+        return frames, views, mode, None, None
+
+    from .qa_v9 import evidence
+    sources = list(frames) if len(frames) == len(views) else ["rgb+ir"]
+    budget = cfg.b_tok - sum(v.token_count for v in views)
+    context, extra = evidence(sample.question, frames, measure=cfg.condition == "thermoharness_v9",
+                              allow_view=cfg.b_vis >= 3 and budget > 0)
+    if extra is not None:
+        image, label = extra
+        views.append(_preview(image, "e002", label, budget))
+        sources.append("fusion")
+    if control:
+        context["input"] = "Only visible RGB is available. Give your best estimate without a thermal image."
+    return frames, views, mode, context, sources
 
 
 def _prompt(question, thermal_mode, palette, can_crop, verifying):
@@ -113,10 +136,10 @@ def _prompt(question, thermal_mode, palette, can_crop, verifying):
     return json.dumps(prompt, ensure_ascii=False, separators=(",", ":"))
 
 
-async def _answer(client, sample, views, prompt, palette, step, condition):
+async def _answer(client, sample, views, prompt, palette, step, condition, max_tokens=128):
     if hasattr(client, "complete_json"):
         data = [(f"{view.id} {view.label}", view.data) for view in views]
-        response = await client.complete_json(_INSTRUCTION, prompt, data, _ANSWER_SCHEMA, max_tokens=128)
+        response = await client.complete_json(_INSTRUCTION, prompt, data, _ANSWER_SCHEMA, max_tokens=max_tokens)
         return BinaryAnswer.model_validate(response)
 
     # Preserve compatibility with synthetic and scripted clients that implement the old interface.
@@ -163,20 +186,24 @@ def _answer_action(response, views):
 
 async def run_qa_episode(sample, cfg, client, palette):
     started = time.perf_counter()
-    frames, views, thermal_mode = await asyncio.to_thread(_images, sample, cfg, palette)
+    frames, views, thermal_mode, context, sources = await asyncio.to_thread(_prepare_question, sample, cfg, palette)
     state = ShaferEvidenceFusion(mode="verbal_confidence").state
     steps, tools = [], []
     anchor_cost = sum(view.token_count for view in views)
     crop_budget = cfg.b_tok - anchor_cost
     max_attempts = min(cfg.max_steps, 2)
-    if cfg.condition == "thermoharness_v8" and thermal_mode in (None, "source_color"):
+    if cfg.condition != "thermoharness_v4" and thermal_mode in (None, "source_color"):
         max_attempts = 1
     can_crop = len(views) < min(cfg.b_vis, 3) and crop_budget > 0 and max_attempts > 1
     final = StepAction("abstain", rationale="No valid binary response")
     for attempt in range(max_attempts):
-        prompt = _prompt(sample.question, thermal_mode, palette, can_crop and not attempt, bool(tools))
+        if context is None:
+            prompt = _prompt(sample.question, thermal_mode, palette, can_crop and not attempt, bool(tools))
+        else:
+            prompt = json.dumps(dict(question=sample.question, **context), ensure_ascii=False, separators=(",", ":"))
         try:
-            response = await _answer(client, sample, views, prompt, palette, attempt, cfg.condition)
+            response = await _answer(client, sample, views, prompt, palette, attempt, cfg.condition,
+                                     max_tokens=192 if context is not None else 128)
         except ValueError as exc:
             rejected = StepAction("abstain", rationale="Invalid binary response")
             steps.append(_trace_step(views, state, rejected, feedback=str(exc)))
@@ -192,6 +219,8 @@ async def run_qa_episode(sample, cfg, client, palette):
         tools.append("read_pixels")
         views.append(crop)
 
+    if context is not None:
+        steps[0].update(view_sources=sources, display_evidence=context, view_labels=[v.label for v in views])
     thumbnails = {}
     if cfg.save_thumbnails:
         for view in views:

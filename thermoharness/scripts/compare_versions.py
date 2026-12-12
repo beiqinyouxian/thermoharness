@@ -22,7 +22,8 @@ from tempfile import NamedTemporaryFile
 
 
 DATASETS = ("dv500", "rgbth", "rgbt_ground")
-CONDITIONS = ("static_rgb", "static_ir", "static_dual", "vanilla_vista", "thermoharness_v4", "thermoharness_v8")
+CONDITIONS = ("static_rgb", "static_ir", "static_dual", "vanilla_vista", "thermoharness_v4", "thermoharness_v8",
+              "thermoharness_v9", "thermoharness_v9_rgb", "thermoharness_v9_raw")
 # Historical imports only read archived JSONL files.
 HISTORICAL_CONDITIONS = {
     "static": ("qwen3_full_v2", "static_dual"),
@@ -483,7 +484,7 @@ def options():
     run = sub.add_parser("run")
     run.add_argument("--label", required=True)
     run.add_argument("--condition", type=lambda name: name.replace("thermovista_v", "thermoharness_v", 1),
-                   choices=CONDITIONS, default="thermoharness_v8")
+                   choices=CONDITIONS, default="thermoharness_v9")
     run.add_argument("--datasets", nargs="+", choices=DATASETS)
     run.add_argument("--endpoints", nargs="+", required=True)
     run.add_argument("--concurrency", type=int, default=8)

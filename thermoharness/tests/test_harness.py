@@ -190,9 +190,10 @@ class HarnessTests(Fixture):
         self.assertGreater(row["fusion_state"]["bel"][hypotheses[0]], 0)
 
     def test_conditions(self):
-        self.assertEqual(HarnessConfig().condition, "thermoharness_v8")
+        self.assertEqual(HarnessConfig().condition, "thermoharness_v9")
         self.assertEqual(set(CONDITIONS), {
             "static_rgb", "static_ir", "static_dual", "vanilla_vista", "thermoharness_v4", "thermoharness_v8",
+            "thermoharness_v9", "thermoharness_v9_rgb", "thermoharness_v9_raw",
         })
 
         async def check():

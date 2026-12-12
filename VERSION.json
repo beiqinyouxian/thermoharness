@@ -1,25 +1,27 @@
 {
   "project": "thermoharness",
-  "version": "v8",
-  "condition": "thermoharness_v8",
+  "version": "v9",
+  "condition": "thermoharness_v9",
   "entrypoint": "thermoharness/scripts/run_benchmark.py",
   "evaluation": "thermoharness/scripts/compare_versions.py",
   "test_entrypoint": "thermoharness/scripts/run_tests.py",
   "sha256": {
-    "thermoharness/__init__.py": "d99d877a690e986b1709e4803928c66537fb9151915f04a0a73247b9d8e920cc",
-    "thermoharness/configs/default.yaml": "8d5e3ed4c829c4ca27c14d4923519d9f4825774e35bac754dab681d14ef03517",
+    "thermoharness/__init__.py": "4cf665a3cea6851136248aa84d19278ce186a753d49da56f1f0811ab1723c1c2",
+    "thermoharness/configs/default.yaml": "e95ac674c5757a38117cd560723ef434f55e22128a91757f372988aab344ba2c",
     "thermoharness/datasets.py": "431169c89340015bb5bac570ce3df96c740f982d81b84d90a036d16cd65c3153",
     "thermoharness/fusion.py": "4eb3a90173ec23be2e5c1e718b03789a5dcd4c3c0684a6e74efc66ab839fd23e",
-    "thermoharness/grounding_v4.py": "4bff086abc3d14930345acbc84d91a91b303787a32018fbe0750fdd9664c80c6",
+    "thermoharness/grounding_v4.py": "32d72e7d40b0ebbbbed31c8382bb2dbeb739dead3fc5d18880e1765de7157298",
     "thermoharness/grounding_v8.py": "461d2dd31e9580721dffb1ede908edff92549c9fe864f0be993ba85b3c731aeb",
-    "thermoharness/harness.py": "0ecdc11b4456d222196112607adb1c5667b677aa1bfe9ac77b2f8cb95f1a52ba",
+    "thermoharness/grounding_v9.py": "4dddf2b70edbe2af727cec0c397b9578acef3c384101ef7f047a25713297cb38",
+    "thermoharness/harness.py": "3c3dce1eaa041def876d01935738be9afd4e71353ce67d59ee743782390dc8ab",
     "thermoharness/metrics.py": "7721b2b8b9d5d0a5f5a0ed42d6a60d9393571184913990305504f432dd4aeb1b",
-    "thermoharness/qa_v4.py": "b4df8eb8a12f3417e7afd0d97f76288a95e523b7086ad9f34bc7abefb542b795",
-    "thermoharness/schemas.py": "142112da9faf5783125bb01c225534b8583c0768c007c3f9c5d84b75a27add8e",
+    "thermoharness/qa_v4.py": "0bc4d95db34d23fad1411306c3897b9dcc8978de7bd5220130e6cee2cb03006c",
+    "thermoharness/qa_v9.py": "323dd7ac5df53ede9bc52559c608dbca74d82c8b0089bdae3fc9a9d2df94a1c9",
+    "thermoharness/schemas.py": "e4d489a18d225925f1bb36ebabcc8d0979b66352a67f7e4e57323b56ed76475f",
     "thermoharness/tools.py": "6186f6d4b086d461f9614174582a6a00604da0526500de966513c077cdfe1e56",
     "thermoharness/vlm_client.py": "a62eba27546016bdad68d9814fa0437be40addf70b7566fc9ea7ce265e7f6a43",
     "thermoharness/workspace.py": "87d6b6d343bdd25c4ffc337019b288dd7cff6bbc795bcb1b74c1e01fabe8fe7a"
   },
-  "default_condition": "thermoharness_v8",
-  "baseline_commit": "b4690c14050ef244aaf8fb9f519a080c42368523"
+  "default_condition": "thermoharness_v9",
+  "baseline_commit": "d75ef3f600736067dd16c3a18d2e92da3f8d31eb"
 }

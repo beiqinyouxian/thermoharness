@@ -1,0 +1,370 @@
+{
+  "model": "Qwen3-VL-8B-Instruct",
+  "palette": "white_hot",
+  "candidate": "thermoharness_v9",
+  "reference": "thermovista_v8",
+  "protocol": "Fresh inference on all changed routes. Other predictions reuse V8 after paired CPU replay of both request builders against the same recorded actions.",
+  "bootstrap": {
+    "draws": 5000,
+    "seed": 2026121202,
+    "rule": "Paired by scene or image, stratified by Ground source. Seeds increment by dataset in report order. Fixed V8 predictions on unchanged inputs."
+  },
+  "units": "Scores are fractions. Accuracy changes are in percentage points. Token counts are estimates.",
+  "inference": {
+    "fresh": 6692,
+    "reused": 5788,
+    "unchanged_calls_checked": 6346,
+    "request_digest": "9faf1cf764a9ee2bd8ce08a54368fdcc029d73261e5070cb81ad59f87c8c1da4",
+    "positive_registration_weight": 5775
+  },
+  "provenance": {
+    "version_sha256": "45a3d21e46ccc1b4cae5dae6accae15ce32af02f964ce5f795e1165aa33c449c",
+    "fresh_runs": {
+      "changed": {
+        "n": 5880,
+        "samples": "62886edd37344757855392be5c8da43a0ea6d927feb760bfbaa72a82c9ac7df2",
+        "files": "d335c755a7129dfd5cf0d6951a1e0936678757de5b993dbd3f635a79fc91ed85"
+      },
+      "dev": {
+        "n": 252,
+        "samples": "2c9cf29d9bc10471f04e4c6106c3184dfca10432a1f27b9354c9d56cfca1da49",
+        "files": "f10fd34a860ef959ff272145135ae2bf27d30df34f407161aae769c85c1ae6eb"
+      },
+      "confirm": {
+        "n": 560,
+        "samples": "73b3dca0672198c9ebf6eeae5ea5831df9917d9514cad832cc24d0ceed864b4d",
+        "files": "e2834444aa8f3c97e0f362c7f93ee0225e24141b0bbc08791568caa2232b5ae5"
+      }
+    },
+    "archived_v8": {
+      "rgbt_ground": "6b026f72f13ea7cd7ae03b1dcb16810d8aa5bdd385571f7f165a33ed69b01664",
+      "dv500": "986178bc2688463f853ef891b2f11f04b849eef84cafe443dfc9979736624cd2",
+      "rgbth": "f0be921644b2ff9edb173f2cfbde35175ad3fb45dfde155fe295a30dd75bffdf"
+    }
+  },
+  "datasets": {
+    "rgbt_ground": {
+      "v9": {
+        "n": 10124,
+        "correct": 7195,
+        "answered": 9761,
+        "accuracy": 0.7106874753062031,
+        "calls": 10341,
+        "mean_visual_tokens": 3072.2733109442906,
+        "mean_iou": 0.6183062302677067,
+        "by_source": {
+          "flir": {
+            "n": 2104,
+            "correct": 1565,
+            "accuracy": 0.7438212927756654,
+            "mean_iou": 0.6368190377297838
+          },
+          "m3fd": {
+            "n": 3776,
+            "correct": 2856,
+            "accuracy": 0.7563559322033898,
+            "mean_iou": 0.6629235628298631
+          },
+          "mfad": {
+            "n": 4244,
+            "correct": 2774,
+            "accuracy": 0.6536286522148916,
+            "mean_iou": 0.5694311137137686
+          }
+        },
+        "accuracy_ci95": [
+          0.7018975052677208,
+          0.7192704203013481
+        ],
+        "mean_iou_ci95": [
+          0.6116151850181182,
+          0.6250192662567299
+        ]
+      },
+      "v8": {
+        "n": 10124,
+        "correct": 6899,
+        "answered": 9848,
+        "accuracy": 0.6814500197550375,
+        "calls": 10596,
+        "mean_visual_tokens": 2366.1380877123665,
+        "mean_iou": 0.5891871386238097,
+        "by_source": {
+          "flir": {
+            "n": 2104,
+            "correct": 1466,
+            "accuracy": 0.6967680608365019,
+            "mean_iou": 0.5967303402669696
+          },
+          "m3fd": {
+            "n": 3776,
+            "correct": 2659,
+            "accuracy": 0.7041843220338984,
+            "mean_iou": 0.6071886411293727
+          },
+          "mfad": {
+            "n": 4244,
+            "correct": 2774,
+            "accuracy": 0.6536286522148916,
+            "mean_iou": 0.5694311137137686
+          }
+        },
+        "accuracy_ci95": [
+          0.6726817637592752,
+          0.6902121821305258
+        ],
+        "mean_iou_ci95": [
+          0.5825966573291514,
+          0.5957620544622547
+        ]
+      },
+      "v9_minus_v8": {
+        "gained": 549,
+        "lost": 253,
+        "delta_accuracy_pp": 2.9237455551165548,
+        "delta_accuracy_ci95_pp": [
+          2.391489955657468,
+          3.4832950226011983
+        ],
+        "delta_mean_iou": 0.029119091643897033,
+        "delta_mean_iou_ci95": [
+          0.02601994065939398,
+          0.03229143475451689
+        ]
+      },
+      "groups": 5556,
+      "fresh": 5880,
+      "reused": 4244,
+      "samples_sha256": "b9e1cb667a03160ca7761a075de6b21c4e622dc3fc496c53fd528a8d638c7978"
+    },
+    "dv500": {
+      "v9": {
+        "n": 500,
+        "correct": 464,
+        "answered": 500,
+        "accuracy": 0.928,
+        "calls": 841,
+        "mean_visual_tokens": 1464.94,
+        "accuracy_ci95": [
+          0.904,
+          0.95
+        ]
+      },
+      "v8": {
+        "n": 500,
+        "correct": 464,
+        "answered": 500,
+        "accuracy": 0.928,
+        "calls": 841,
+        "mean_visual_tokens": 1464.94,
+        "accuracy_ci95": [
+          0.904,
+          0.95
+        ]
+      },
+      "v9_minus_v8": {
+        "gained": 0,
+        "lost": 0,
+        "delta_accuracy_pp": 0,
+        "delta_accuracy_ci95_pp": [
+          0.0,
+          0.0
+        ]
+      },
+      "groups": 500,
+      "fresh": 0,
+      "reused": 500,
+      "samples_sha256": "5854c7f95d61150b0d5b3c4fc2ce0b91fca058c9587cc16921b564abec1330e4"
+    },
+    "rgbth": {
+      "v9": {
+        "n": 1856,
+        "correct": 1439,
+        "answered": 1856,
+        "accuracy": 0.775323275862069,
+        "calls": 1856,
+        "mean_visual_tokens": 870.7101293103449,
+        "all_correct_skill_blocks": 187,
+        "blocks": 464,
+        "sacc": 0.40301724137931033,
+        "accuracy_ci95": [
+          0.7548491379310345,
+          0.7959073774905762
+        ],
+        "sacc_ci95": [
+          0.3599137931034483,
+          0.44612068965517243
+        ]
+      },
+      "v8": {
+        "n": 1856,
+        "correct": 1360,
+        "answered": 1856,
+        "accuracy": 0.7327586206896551,
+        "calls": 1856,
+        "mean_visual_tokens": 840.8566810344828,
+        "all_correct_skill_blocks": 162,
+        "blocks": 464,
+        "sacc": 0.34913793103448276,
+        "accuracy_ci95": [
+          0.7126684636118599,
+          0.7528304663412462
+        ],
+        "sacc_ci95": [
+          0.30603448275862066,
+          0.3922413793103448
+        ]
+      },
+      "v9_minus_v8": {
+        "gained": 155,
+        "lost": 76,
+        "delta_accuracy_pp": 4.256465517241379,
+        "delta_accuracy_ci95_pp": [
+          2.4219590958019395,
+          6.091644204851754
+        ],
+        "delta_sacc_pp": 5.387931034482757,
+        "delta_sacc_ci95_pp": [
+          1.93965517241379,
+          8.836206896551724
+        ]
+      },
+      "groups": 29,
+      "fresh": 812,
+      "reused": 1044,
+      "samples_sha256": "0175d8b2d6ec07675aeb1bc811d8723c23983db81484b9ab5f94d2947219bf55"
+    }
+  },
+  "changed_grounding": {
+    "v9": {
+      "n": 5880,
+      "correct": 4421,
+      "answered": 5637,
+      "accuracy": 0.7518707482993198,
+      "calls": 5880,
+      "mean_visual_tokens": 2890.8059523809525,
+      "mean_iou": 0.6535827599709232,
+      "by_source": {
+        "flir": {
+          "n": 2104,
+          "correct": 1565,
+          "accuracy": 0.7438212927756654,
+          "mean_iou": 0.6368190377297838
+        },
+        "m3fd": {
+          "n": 3776,
+          "correct": 2856,
+          "accuracy": 0.7563559322033898,
+          "mean_iou": 0.6629235628298631
+        }
+      },
+      "accuracy_ci95": [
+        0.7407274236479197,
+        0.7626272399334337
+      ],
+      "mean_iou_ci95": [
+        0.6450275738676647,
+        0.6616990752220319
+      ],
+      "by_size": {
+        "small": {
+          "n": 2816,
+          "correct": 1656,
+          "accuracy": 0.5880681818181818,
+          "mean_iou": 0.48880176822752536
+        },
+        "normal": {
+          "n": 3064,
+          "correct": 2765,
+          "accuracy": 0.9024151436031331,
+          "mean_iou": 0.8050263868473618
+        }
+      },
+      "invalid_responses": 1
+    },
+    "v8": {
+      "n": 5880,
+      "correct": 4125,
+      "answered": 5724,
+      "accuracy": 0.701530612244898,
+      "calls": 6135,
+      "mean_visual_tokens": 1675.0044217687075,
+      "mean_iou": 0.6034464191881318,
+      "by_source": {
+        "flir": {
+          "n": 2104,
+          "correct": 1466,
+          "accuracy": 0.6967680608365019,
+          "mean_iou": 0.5967303402669696
+        },
+        "m3fd": {
+          "n": 3776,
+          "correct": 2659,
+          "accuracy": 0.7041843220338984,
+          "mean_iou": 0.6071886411293727
+        }
+      },
+      "accuracy_ci95": [
+        0.6902391116029816,
+        0.7125128034511754
+      ],
+      "mean_iou_ci95": [
+        0.5955157437939809,
+        0.611020337782617
+      ],
+      "by_size": {
+        "small": {
+          "n": 2816,
+          "correct": 1376,
+          "accuracy": 0.48863636363636365,
+          "mean_iou": 0.4215891691353603
+        },
+        "normal": {
+          "n": 3064,
+          "correct": 2749,
+          "accuracy": 0.8971932114882507,
+          "mean_iou": 0.7705841529180941
+        }
+      },
+      "invalid_responses": 0
+    },
+    "v9_minus_v8": {
+      "gained": 549,
+      "lost": 253,
+      "delta_accuracy_pp": 5.034013605442176,
+      "delta_accuracy_ci95_pp": [
+        4.092680687909847,
+        5.989915837494901
+      ],
+      "delta_mean_iou": 0.05013634078279139,
+      "delta_mean_iou_ci95": [
+        0.04468854441855527,
+        0.0555828092553938
+      ]
+    },
+    "groups": 3113
+  },
+  "macro": {
+    "v9": {
+      "accuracy": 0.8046702503894241,
+      "accuracy_ci95": [
+        0.7944531108976716,
+        0.8152719372323461
+      ]
+    },
+    "v8": {
+      "accuracy": 0.7807362134815642,
+      "accuracy_ci95": [
+        0.7702990465195291,
+        0.7913091596418735
+      ]
+    },
+    "v9_minus_v8": {
+      "delta_accuracy_pp": 2.393403690785989,
+      "delta_accuracy_ci95_pp": [
+        1.747347487928885,
+        3.0353435448766346
+      ]
+    }
+  }
+}
