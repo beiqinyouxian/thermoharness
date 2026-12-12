@@ -168,9 +168,12 @@ async def run_qa_episode(sample, cfg, client, palette):
     steps, tools = [], []
     anchor_cost = sum(view.token_count for view in views)
     crop_budget = cfg.b_tok - anchor_cost
-    can_crop = len(views) < min(cfg.b_vis, 3) and crop_budget > 0 and cfg.max_steps > 1
+    max_attempts = min(cfg.max_steps, 2)
+    if cfg.condition == "thermoharness_v8" and thermal_mode in (None, "source_color"):
+        max_attempts = 1
+    can_crop = len(views) < min(cfg.b_vis, 3) and crop_budget > 0 and max_attempts > 1
     final = StepAction("abstain", rationale="No valid binary response")
-    for attempt in range(min(cfg.max_steps, 2)):
+    for attempt in range(max_attempts):
         prompt = _prompt(sample.question, thermal_mode, palette, can_crop and not attempt, bool(tools))
         try:
             response = await _answer(client, sample, views, prompt, palette, attempt, cfg.condition)

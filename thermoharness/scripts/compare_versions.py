@@ -22,7 +22,7 @@ from tempfile import NamedTemporaryFile
 
 
 DATASETS = ("dv500", "rgbth", "rgbt_ground")
-CONDITIONS = ("static_rgb", "static_ir", "static_dual", "vanilla_vista", "thermoharness_v4")
+CONDITIONS = ("static_rgb", "static_ir", "static_dual", "vanilla_vista", "thermoharness_v4", "thermoharness_v8")
 # Historical imports only read archived JSONL files.
 HISTORICAL_CONDITIONS = {
     "static": ("qwen3_full_v2", "static_dual"),
@@ -30,6 +30,7 @@ HISTORICAL_CONDITIONS = {
     "v3": ("qwen3_full_v3_20261211", "thermovista_stage1"),
 }
 DEFAULT_CODE = Path(__file__).resolve().parents[2]
+RGBTH_PAIR_FOLD_SEED = 2026121206
 
 
 def digest(value):
@@ -77,27 +78,68 @@ def ground_selection(rows, count, seed, split, excluded):
     return [row for row in rows if row.sample_id in selected]
 
 
+def describe_datasets(data):
+    return {
+        name: dict(sample_ids=[row.sample_id for row in rows], n=len(rows),
+                   groups=len({row.group_id for row in rows}), sources=dict(Counter(row.source for row in rows)),
+                   sha256=digest([row.model_dump() for row in rows]))
+        for name, rows in data.items()
+    }
+
+
+def prepare_rgbth_pair_fold(args, manifest_file, rows):
+    if args.split != "test" or args.exclude_test_manifest is not None:
+        raise ValueError("RGB-Th paired folds require --split test without Ground exclusions")
+    paired = [row for row in rows if row.modality_scope == "rgb_ir"]
+    scenes = sorted({row.group_id for row in paired}, key=lambda group: digest([RGBTH_PAIR_FOLD_SEED, group]))
+    if len(paired) != 812 or len(scenes) != 29:
+        raise ValueError("Expected the official RGB-Th paired set of 812 questions across 29 scenes")
+    development, confirmation = scenes[:9], scenes[9:]
+    fold = args.rgbth_pair_fold
+    chosen = set(development if fold == "development" else confirmation)
+    data = {"rgbth": [row for row in paired if row.group_id in chosen]}
+    pin(manifest_file, dict(
+        split=args.split,
+        rgbth_pair_fold=dict(
+            name=fold,
+            seed=RGBTH_PAIR_FOLD_SEED,
+            rule="Rank whole scene IDs with SHA-256. Assign the first 9 to development and the remaining 20 to confirmation.",
+            development_scenes=development,
+            confirmation_scenes=confirmation,
+            prior_exposure="V3 and V4 aggregate reports previously covered all 29 scenes. "
+                           "The V6 confirmation fold uses the existing RGB-Th test scenes.",
+        ),
+        datasets=describe_datasets(data),
+    ))
+    print(f"Froze RGB-Th {fold}: {len(data['rgbth'])} paired questions across {len(chosen)} scenes")
+    return data
+
+
 def cohort(args, out=None):
     from thermoharness.datasets import load_dv500, load_rgbt_ground, load_rgbth_bench
 
     manifest_file = (out or args.out) / args.split / "cohort.json"
+    loaders = {"rgbt_ground": lambda: load_rgbt_ground(split=args.split)}
+    if args.split == "test":
+        loaders.update(dv500=load_dv500, rgbth=load_rgbth_bench)
     if args.action != "prepare":
         manifest = json.loads(manifest_file.read_text())
-        expected = {name: entry["sample_ids"] for name, entry in manifest["datasets"].items()}
-    else:
-        expected = None
-    ground = load_rgbt_ground(split=args.split)
-    rows_by_dataset = {"rgbt_ground": ground}
-    if args.split == "test":
-        rows_by_dataset.update(dv500=load_dv500(), rgbth=load_rgbth_bench())
-    if expected is not None:
-        for name, full in rows_by_dataset.items():
-            lookup = {row.sample_id: row for row in full}
-            rows_by_dataset[name] = [lookup[sample_id] for sample_id in expected[name]]
-            if digest([row.model_dump() for row in rows_by_dataset[name]]) != manifest["datasets"][name]["sha256"]:
+        if manifest["split"] != args.split:
+            raise ValueError(f"Frozen cohort split differs from requested {args.split}: {manifest_file}")
+        rows_by_dataset = {}
+        for name, entry in manifest["datasets"].items():
+            if name not in loaders:
+                raise ValueError(f"Unsupported dataset in frozen {args.split} cohort: {name}")
+            lookup = {row.sample_id: row for row in loaders[name]()}
+            rows_by_dataset[name] = [lookup[sample_id] for sample_id in entry["sample_ids"]]
+            if digest([row.model_dump() for row in rows_by_dataset[name]]) != entry["sha256"]:
                 raise ValueError(f"Dataset content differs from frozen cohort: {name}")
         return rows_by_dataset
 
+    if args.rgbth_pair_fold:
+        return prepare_rgbth_pair_fold(args, manifest_file, load_rgbth_bench(subset="pair"))
+    rows_by_dataset = {name: loader() for name, loader in loaders.items()}
+    ground = rows_by_dataset["rgbt_ground"]
     excluded = set()
     if args.split == "test" and args.exclude_test_manifest is not None:
         test_manifest = json.loads(args.exclude_test_manifest.read_text())
@@ -121,12 +163,7 @@ def cohort(args, out=None):
         "ground_sampling": ground_sampling,
         "ground_cross_split_overlap_excluded": 0 if args.ground_full else len(overlap),
         "ground_previous_pilot_groups_excluded": len(excluded),
-        "datasets": {
-            name: dict(sample_ids=[row.sample_id for row in rows], n=len(rows),
-                       groups=len({row.group_id for row in rows}), sources=dict(Counter(row.source for row in rows)),
-                       sha256=digest([row.model_dump() for row in rows]))
-            for name, rows in rows_by_dataset.items()
-        },
+        "datasets": describe_datasets(rows_by_dataset),
     }
     pin(manifest_file, manifest)
     print(f"Froze {args.split}: " + ", ".join(f"{name}={len(rows)}" for name, rows in rows_by_dataset.items()))
@@ -332,7 +369,7 @@ def per_arm(records, correctness, n_boot, seed):
             list(blocks.values()), [key[0] for key in blocks], [""] * len(blocks), n_boot, seed,
         ))
         result["by_modality"] = {}
-        for mode in ("rgb_ir", "rgb_only"):
+        for mode in sorted({row["modality_scope"] for row in records}):
             subset = [row for row in records if row["modality_scope"] == mode]
             skills = skill_units(subset)
             result["by_modality"][mode] = dict(n=len(subset), accuracy=mean(row["correct"] for row in subset),
@@ -419,6 +456,9 @@ def summarize(args, data):
     output = dict(split=args.split, datasets=datasets, candidate=args.candidate, arms=provenance, metrics=metrics,
                   candidate_minus_baseline=comparisons, bootstrap=dict(draws=args.bootstrap, seed=args.bootstrap_seed,
                   rule="Paired blocks, RGB-Th scene, DV-500 image, Ground image stratified by source"))
+    manifest = json.loads((args.out / args.split / "cohort.json").read_text(encoding="utf-8"))
+    if "rgbth_pair_fold" in manifest:
+        output["rgbth_pair_fold"] = manifest["rgbth_pair_fold"]
     path = args.report or args.out / args.split / f"comparison_{args.candidate}.json"
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(output, ensure_ascii=False, indent=2, allow_nan=False) + "\n", encoding="utf-8")
@@ -436,12 +476,14 @@ def options():
     ground_size.add_argument("--ground-count", type=int, default=384)
     ground_size.add_argument("--ground-full", action="store_true",
                              help="Use all official Ground test expressions")
+    ground_size.add_argument("--rgbth-pair-fold", choices=("development", "confirmation"),
+                             help="Freeze only a fixed scene fold of the RGB-Th paired questions")
     prepare.add_argument("--seed", type=int, default=2026121201)
     prepare.add_argument("--exclude-test-manifest", type=Path)
     run = sub.add_parser("run")
     run.add_argument("--label", required=True)
     run.add_argument("--condition", type=lambda name: name.replace("thermovista_v", "thermoharness_v", 1),
-                   choices=CONDITIONS, default="thermoharness_v4")
+                   choices=CONDITIONS, default="thermoharness_v8")
     run.add_argument("--datasets", nargs="+", choices=DATASETS)
     run.add_argument("--endpoints", nargs="+", required=True)
     run.add_argument("--concurrency", type=int, default=8)

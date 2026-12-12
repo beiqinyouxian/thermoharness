@@ -2,7 +2,7 @@
 
 V4 uses separate visible and thermal frames for grounding in the visible frame's 0–1000 coordinate system. Binary questions can request one detailed crop.
 
-The benchmark and Python API default to `thermoharness_v4`.
+The benchmark and Python API default to V8. Select V4 with `--condition thermoharness_v4` or V8 with `--condition thermoharness_v8`. V8 answers visible-only and source-colored thermal questions in a single pass. Paired grounding can re-examine the full visible frame after an empty or invalid box.
 
 [Version history and evaluation](VERSIONS.md)
 
@@ -53,15 +53,15 @@ python3 -m thermoharness.scripts.run_pilot_50 \
 
 for dataset in dv500 rgbth rgbt_ground; do
   python3 -m thermoharness.scripts.run_benchmark \
-    --dataset "$dataset" --client openai --condition thermoharness_v4 \
-    --no-save-thumbnails --out "runs/${dataset}-v4.jsonl"
+    --dataset "$dataset" --client openai --condition thermoharness_v8 \
+    --no-save-thumbnails --out "runs/${dataset}-v8.jsonl"
 done
 
-python3 -m thermoharness.scripts.eval_metrics runs/*-v4.jsonl --out runs/metrics.json
+python3 -m thermoharness.scripts.eval_metrics runs/*-v8.jsonl --out runs/metrics.json
 python3 -m thermoharness.scripts.export_html_report runs/pilot.jsonl --out runs/pilot.html
 ```
 
-The pilot uses 16 DV questions, 9 RGB-Th pairs, 8 RGB-Th controls and 17 stratified grounding expressions. Use `--use-tiff` for DV page zero, `--subset pair` or `--subset rgb_only` for RGB-Th, and `--split val --sources flir m3fd mfad` for grounding validation. Conditions include `static_rgb`, `static_ir`, `static_dual`, `vanilla_vista`, and `thermoharness_v4`. RGB-only controls always receive the RGB anchor, including in static conditions. DV-500 retains paired input availability and its original RGB category metadata.
+The pilot uses 16 DV questions, 9 RGB-Th pairs, 8 RGB-Th controls and 17 stratified grounding expressions. Use `--use-tiff` for DV page zero, `--subset pair` or `--subset rgb_only` for RGB-Th, and `--split val --sources flir m3fd mfad` for grounding validation. Conditions include `static_rgb`, `static_ir`, `static_dual`, `vanilla_vista`, `thermoharness_v4` and `thermoharness_v8`. RGB-only controls always receive the RGB anchor, including in static conditions. DV-500 retains paired input availability and its original RGB category metadata.
 
 Use one output file per configuration and endpoint. Resume is enabled by default. A complete newline commits an episode. On restart, the reader removes a partial final line and skips completed sample/palette pairs. `--no-resume` replaces the selected checkpoint. Set `--no-save-thumbnails` to minimize disk use. Without thumbnails, HTML image links depend on the source paths being accessible. `run_batch` returns the requested traces in input order and retains them in memory. For large multi-palette experiments, use separate output files per source or palette and aggregate the files together.
 

@@ -58,7 +58,7 @@ def main() -> None:
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--mode", choices=("smoke3", "pilot50"), default="smoke3")
     p.add_argument("--condition", type=lambda name: name.replace("thermovista_v", "thermoharness_v", 1),
-                   choices=("thermoharness_v4",), default="thermoharness_v4")
+                   choices=("thermoharness_v4", "thermoharness_v8"), default="thermoharness_v8")
     p.add_argument("--model-path", default="/mnt/data/VLM/Qwen3-VL-8B-Instruct")
     p.add_argument("--served-name", default="Qwen3-VL-8B-Instruct")
     p.add_argument("--gpu", default="0")

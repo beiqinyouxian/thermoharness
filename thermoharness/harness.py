@@ -104,8 +104,11 @@ class ThermoHarness:
         cfg, palette = self.config, palette or "white_hot"
         if palette not in PALETTES:
             raise ValueError("invalid episode palette")
-        if cfg.condition == "thermoharness_v4":
+        if cfg.condition in ("thermoharness_v4", "thermoharness_v8"):
             if sample.task_type == "grounding":
+                if cfg.condition == "thermoharness_v8":
+                    from .grounding_v8 import run_recovery_grounding_episode
+                    return await run_recovery_grounding_episode(sample, cfg, self.client, palette)
                 from .grounding_v4 import run_grounding_episode
                 return await run_grounding_episode(sample, cfg, self.client, palette)
             from .qa_v4 import run_qa_episode

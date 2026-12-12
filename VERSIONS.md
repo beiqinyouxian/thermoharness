@@ -1,6 +1,6 @@
 # thermoharness 版本与评测
 
-Git 标签 `v4` 对应 V4 架构。命令行和 Python API 默认使用 `thermoharness_v4`。
+主分支按 `v4`、`v8` 两个 Git 标签组织。当前默认运行 V8，可在同一套代码中传入 `--condition thermoharness_v4` 切换到 V4。使用 `git diff v4 v8 -- thermoharness` 查看两个版本的差异。
 
 评测报告保留实测时的项目名称、运行参数、代码指纹、历史基线和样本统计。报告内的原始提交编号用于追溯当时的实验。当前快照的文件校验值见 [VERSION.json](VERSION.json)。RGB-Th 的 QAcc 按问题计分，SAcc 要求同一场景、条目和技能块内的问题全部答对。Ground 以原图上 IoU ≥ 0.5 为命中，弃答计错。
 
@@ -45,6 +45,33 @@ V4 宏平均相对 Vanilla 提高 26.45 个百分点，95% 配对区间为 +24.9
 
 冻结的 384 张 Ground 图像子集上，V4 双图答对 281 题，采用相同原生定位协议的单 RGB 对照答对 279 题。对传统 Vanilla 的大幅提升体现了输入清晰度、坐标协议和决策流程共同变化的效果。热红外带来的独立增量应另看同协议的单模态对照。双图相对单 RGB 的差值为 +0.52 个百分点，95% 区间为 −1.82 至 +2.86。详见 [官方全量对照](evaluation/official.json)、[384 图对照](evaluation/ground_384.json)和[消融实验](evaluation/controls.json)。
 
+## V8 按热图格式调整问答，按需重试定位
+
+V8 问答按实际送入模型的图像分流。纯 RGB 与已着色热图的首轮请求直接给出观察和 Yes/No。原始标量热图仍可请求局部放大。先前的 V4 单轮对照提示，纯 RGB 的完整画面已足以回答许多问题，而放大标量热图的收益值得保留。
+
+定位首轮复用 V4 的提示、输入图像、坐标和模型调用。双图首轮没有有效框、且至少还可调用一次时，V8 在完整可见光原图上调整亮度通道对比度，在预算内放大并重新判断空间关系。已有合法框会直接作为结果。每次推理最多增加一轮，输入选择和重试均不使用数据集名称、题目技能、标注框或正确答案。
+
+官方 12,480 题全部用冻结的 V8 与 Qwen3-VL-8B-Instruct 独立重跑。V4 使用已核对的同题历史结果。额外的两个对照分别固定历史 V4 首轮输出，以及在额外验证图上把同一次 V8 的第一轮作为 V4 对照。三种结果分开计分。Ground 样本都带有目标框，定位成功按 IoU ≥ 0.5 计分。真实无目标场景的误报率需要另外评估。
+
+固定原 V4 的定位首轮后，对 469 道弃答题重新运行补看。新增 193 个框，其中 56 个达到命中门槛，137 个低于门槛，276 题仍然弃答。历史 V4 的 6,835 个命中全部保留。全体命中率从 67.51% 增至 68.07%，提高 0.55 个百分点（配对 95% 区间 +0.41 至 +0.70）。在已作答样本中，正确率从 70.79% 降至 69.97%。这项收益的代价为定位调用增加 4.63%，估算视觉 token 增加 3.84%。见 [固定首轮的 10,124 题定位对照](evaluation/v8_ground_replay.json)。
+
+另外从 Ground 验证集取 1,019 张图，每图按预先固定的 SHA-256 顺序选一道题。排除了测试集和此前 96 张验证图的图像标识，并核对原始 RGB 与热图文件对的哈希。各来源分别为 FLIR 297 张、M3FD 85 张、MFAD 637 张。V8 在这份清单上实际推理。首轮命中 709 题，补看后命中 712 题，差值 +0.29 个百分点（95% 区间 0.00 至 +0.69）。37 道弃答中有 14 道获得框，3 道达到命中门槛。见 [额外验证集与冻结题单](evaluation/v8_ground_validation.json)。
+
+### V8 官方全量对照
+
+| 数据集 | 题数 | V4 正确率 | V8 正确率 | 配对差值（百分点） | 差值 95% 区间 |
+|---|---:|---:|---:|---:|---|
+| DV-500 | 500 | 93.00% | 92.80% | -0.20 | -1.20 至 +0.60 |
+| RGB-Th | 1,856 | 72.84% | 73.28% | +0.43 | -1.08 至 +1.94 |
+| RGBT Ground | 10,124 | 67.51% | 68.15% | +0.63 | +0.36 至 +0.91 |
+| 三数据集宏平均 |  | 77.79% | 78.07% | +0.29 | -0.29 至 +0.86 |
+
+RGB-Th 的模型调用由 2,965 次降至 1,856 次，每题视觉 token 从 1,362 降至 841（−38.25%）。其中纯 RGB 答对 858/1,044，原色热图配对答对 502/812。V4 分别为 859 和 493。全对技能块由 161 增至 162（共 464 个）。DV-500 沿用 V4 的标量问答路径，两次推理正确数相差 1 题。
+
+本次独立重跑中，V8 定位首轮命中 6,845 题，472 题触发补看，其中 196 题获得框，54 题新命中，最终命中 6,899 题，平均 IoU 为 0.5892。与历史 V4 的净差还包括首轮重复推理的波动。三任务总计，模型调用从 13,925 次降至 13,293 次（−4.54%），估算视觉 token 从 26,322,431 降至 26,247,882（−0.28%）。RGB-Th 节省的视觉开销多数重新用于定位补看。
+
+本轮全量结果核算前设定了默认版本选择规则，要求宏平均点估计达到 V4 且配对区间下界高于 −1 个百分点，各项正确率下降不超过 1 个百分点，RGB-Th 每题视觉 token 至少降低 25%，并且固定首轮后救回至少 1 个定位框。根据实测，当前 benchmark 选择 V8。逐项指标、区间、调用和数据摘要见 [V8 全量对照](evaluation/v8_official.json)。
+
 ## 复现官方测试
 
 在项目根目录启动 Qwen3-VL-8B-Instruct 服务后执行以下命令。默认数据根目录为 `/mnt/data/dataset`。不同方法共用同一份冻结的测试清单，每次推理写入各自的目录。运行新快照时请使用新的输出目录，源码指纹会参与断点校验。
@@ -55,8 +82,8 @@ results=runs/official
 endpoint=http://127.0.0.1:8000/v1
 python "$compare" --out "$results" --split test prepare --ground-full
 python "$compare" --out "$results" --split test run --label v4 --condition thermoharness_v4 --endpoints "$endpoint"
-python "$compare" --out "$results" --split test run --label vanilla --condition vanilla_vista --endpoints "$endpoint"
-python "$compare" --out "$results" --split test summarize --candidate v4 --baselines vanilla
+python "$compare" --out "$results" --split test run --label v8 --condition thermoharness_v8 --endpoints "$endpoint"
+python "$compare" --out "$results" --split test summarize --candidate v8 --baselines v4
 ```
 
 配对区间按 DV 图像、RGB-Th 场景和 Ground 各来源内的图像重采样。所有报告均使用 Qwen3-VL-8B-Instruct。

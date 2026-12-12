@@ -17,7 +17,7 @@ except ImportError:
 Palette = Literal["white_hot", "black_hot", "ironbow"]
 Condition = Literal[
     "static_rgb", "static_ir", "static_dual", "vanilla_vista",
-    "thermoharness_v4",
+    "thermoharness_v4", "thermoharness_v8",
 ]
 Tool = Literal[
     "", "dual_crop_zoom", "render_window", "compose_overlay",
@@ -224,7 +224,7 @@ class SampleRecord(Record):
 
 @dataclass
 class HarnessConfig(Record):
-    condition: Condition = "thermoharness_v4"
+    condition: Condition = "thermoharness_v8"
     max_steps: int = 8
     b_vis: int = 3
     b_tok: int = 4096

@@ -33,7 +33,7 @@ class BinaryReasoningTests(unittest.IsolatedAsyncioTestCase):
         Image.new("RGB", (80, 100), (200, 50, 30)).save(ir)
         self.sample = SampleRecord("private-id", "private-dataset", "private-group", "Does the target have a border?",
                                    str(rgb), str(ir), ground_truth_answer="No", skill_type="private-skill")
-        self.cfg = HarnessConfig()
+        self.cfg = HarnessConfig(condition="thermoharness_v4")
 
     async def test_typed_prompt_uses_labeled_native_views(self):
         client = BinaryClient(dict(observation="The target has a continuous edge.", answer="Yes", confidence=.72))

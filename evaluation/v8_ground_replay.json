@@ -1,0 +1,143 @@
+{
+  "mode": "conditional_replay",
+  "candidate_commit": "c404c621db71b02a25f42210d81888ea3177c067",
+  "original_commit": "0ab46de",
+  "cohort_sha256": "b9e1cb667a03160ca7761a075de6b21c4e622dc3fc496c53fd528a8d638c7978",
+  "input_provenance": {
+    "original_run_json_sha256": "b2e369402592862239c2e467a811978aec55a4fa9124c66a484e577c2bc07a7f",
+    "original_shards_sha256": {
+      "shard00.jsonl": "7701208b1dfb97ad07ff48f652ca224baf2bdf06aefc295ad78e9d204b6810fd",
+      "shard01.jsonl": "dcfc708f4c861319cf703fc5629c8e4ff39f2cbd406f88a2a7cbc16cab91ceff"
+    },
+    "transport_check_sha256": "4fd9a9dc409ac26df3491f3d1ed19b645cbaa4a247583cfd2d336a718020027a",
+    "protocol": "Original first response inferred from its losslessly recorded valid bbox or explicit empty bbox. All 10124 source rows checked against live annotation, dataset, model, fusion config and the frozen cohort. Byte-identical legacy grounding code/tools and source hashes verified. On each recovery and on four answered sentinels per source, independently reconstruct both first requests and compare instructions, image labels and PNG digests, schema and generation limit. Unchanged rows reuse frozen first responses. Original traces do not contain raw historical PNG byte digests.",
+    "outcome_scoring": "IoU≥0.5 in normalized original RGB coordinates, abstentions count wrong; no ground truth used in model requests."
+  },
+  "trace_sha256": "8a9372da0941b2d73f8647a7e94f415364d58c485edcd551e9905e193b01209a",
+  "per_sample_verified_first_requests": 481,
+  "served_recovery_requests": 469,
+  "recovery_only": {
+    "n": 469,
+    "correct": 56,
+    "answered": 193,
+    "abstained": 276,
+    "accuracy": 0.11940298507462686,
+    "mean_iou": 0.11557169417868332,
+    "selective_accuracy": 0.29015544041450775,
+    "model_calls": 938,
+    "visual_tokens": 2028224
+  },
+  "v4": {
+    "n": 10124,
+    "correct": 6835,
+    "answered": 9655,
+    "abstained": 469,
+    "accuracy": 0.6751284077439748,
+    "mean_iou": 0.5828466883788912,
+    "selective_accuracy": 0.7079233557742103,
+    "model_calls": 10124,
+    "visual_tokens": 23067832
+  },
+  "v8": {
+    "n": 10124,
+    "correct": 6891,
+    "answered": 9848,
+    "abstained": 276,
+    "accuracy": 0.6806598182536547,
+    "mean_iou": 0.5882006121807286,
+    "selective_accuracy": 0.699735987002437,
+    "model_calls": 10593,
+    "visual_tokens": 23952890
+  },
+  "by_source": {
+    "flir": {
+      "v8": {
+        "n": 2104,
+        "correct": 1468,
+        "answered": 2065,
+        "abstained": 39,
+        "accuracy": 0.6977186311787072,
+        "mean_iou": 0.5963056802629716,
+        "selective_accuracy": 0.7108958837772397,
+        "model_calls": 2161,
+        "visual_tokens": 1894756
+      },
+      "v4": {
+        "n": 2104,
+        "correct": 1462,
+        "answered": 2047,
+        "abstained": 57,
+        "accuracy": 0.6948669201520913,
+        "mean_iou": 0.5937953152992199,
+        "selective_accuracy": 0.7142159257449927,
+        "model_calls": 2104,
+        "visual_tokens": 1838896
+      }
+    },
+    "m3fd": {
+      "v8": {
+        "n": 3776,
+        "correct": 2646,
+        "answered": 3654,
+        "abstained": 122,
+        "accuracy": 0.7007415254237288,
+        "mean_iou": 0.6055431233412831,
+        "selective_accuracy": 0.7241379310344828,
+        "model_calls": 3973,
+        "visual_tokens": 7956434
+      },
+      "v4": {
+        "n": 3776,
+        "correct": 2626,
+        "answered": 3579,
+        "abstained": 197,
+        "accuracy": 0.6954449152542372,
+        "mean_iou": 0.6003961704682337,
+        "selective_accuracy": 0.733724504051411,
+        "model_calls": 3776,
+        "visual_tokens": 7563256
+      }
+    },
+    "mfad": {
+      "v8": {
+        "n": 4244,
+        "correct": 2777,
+        "answered": 4129,
+        "abstained": 115,
+        "accuracy": 0.6543355325164939,
+        "mean_iou": 0.5687523592619511,
+        "selective_accuracy": 0.6725599418745459,
+        "model_calls": 4459,
+        "visual_tokens": 14101700
+      },
+      "v4": {
+        "n": 4244,
+        "correct": 2747,
+        "answered": 4029,
+        "abstained": 215,
+        "accuracy": 0.6472667295004713,
+        "mean_iou": 0.5618045688195772,
+        "selective_accuracy": 0.68180689997518,
+        "model_calls": 4244,
+        "visual_tokens": 13665680
+      }
+    }
+  },
+  "gained": 56,
+  "lost": 0,
+  "mean_new_request_ms": 1751.7811455143326,
+  "latency_note": "Trace latency_ms combines archived first-call latency with measured live retry request latency across different server loads; it is not a single end-to-end wall time.",
+  "paired_inference": {
+    "n_draws": 5000,
+    "seed": 2026121202,
+    "unit": "image groups within source, paired",
+    "delta_accuracy_ci95_pp": [
+      0.41440245967269823,
+      0.701998198374257
+    ],
+    "delta_mean_iou_ci95": [
+      0.004308564733819198,
+      0.006468140068868168
+    ]
+  }
+}
