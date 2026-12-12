@@ -8,7 +8,7 @@ This branch defaults to V9. The earlier architectures remain available as `--con
 
 Install NumPy and OpenCV (for example, `pip install numpy opencv-python-headless`) for pixel-derived evidence. Without them, QA still uses the question-specific instructions and the original views. Grounding falls back to V8.
 
-[Version history and evaluation](VERSIONS.md)
+[Version history and evaluation](VERSIONS.md) · [Qwen3.5-9B benchmark and repeatability checks](evaluation/qwen35_9b.md)
 
 Run commands from the repository root. For the synthetic smoke test, use Python 3.10 or newer with Pillow and PyYAML. For a live model, use a Python environment with PyTorch, vLLM, Transformers, and the OpenAI SDK.
 

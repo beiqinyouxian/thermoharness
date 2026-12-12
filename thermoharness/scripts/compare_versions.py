@@ -12,6 +12,7 @@ from collections import Counter, defaultdict
 from filecmp import cmp
 from hashlib import sha256
 import json
+import math
 import os
 from pathlib import Path
 import random
@@ -199,13 +200,17 @@ async def run_condition(args, data):
     source = args.code_root / "thermoharness"
     source_files = {str(path.relative_to(source)): sha256(path.read_bytes()).hexdigest()
                     for path in sorted(source.glob("*.py"))}
-    pin(directory / "run.json", dict(mode="live", code_root=str(args.code_root), model=args.model,
-                                    endpoints=args.endpoints, concurrency=args.concurrency,
-                                    source_files=source_files, config=config.model_dump()))
+    manifest = dict(mode="live", code_root=str(args.code_root), model=args.model,
+                    endpoints=args.endpoints, concurrency=args.concurrency,
+                    source_files=source_files, config=config.model_dump())
+    # Preserve the manifest format of completed runs using the default timeout.
+    if args.request_timeout != 120.0:
+        manifest["request_timeout"] = args.request_timeout
+    pin(directory / "run.json", manifest)
 
     async def run_shard(name, rows, index, endpoint):
         client = OpenAIAsyncVLMClient(args.model, endpoint, max_concurrency=args.concurrency,
-                                     guided_json=args.guided_json)
+                                     guided_json=args.guided_json, timeout=args.request_timeout)
         try:
             path = directory / name / f"shard{index:02d}.jsonl"
             harness = ThermoHarness(config, client)
@@ -466,6 +471,13 @@ def summarize(args, data):
     print(path)
 
 
+def request_timeout(value):
+    seconds = float(value)
+    if not math.isfinite(seconds) or seconds <= 0:
+        raise argparse.ArgumentTypeError("Expected a positive finite timeout in seconds")
+    return seconds
+
+
 def options():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out", type=Path, required=True)
@@ -488,6 +500,8 @@ def options():
     run.add_argument("--datasets", nargs="+", choices=DATASETS)
     run.add_argument("--endpoints", nargs="+", required=True)
     run.add_argument("--concurrency", type=int, default=8)
+    run.add_argument("--request-timeout", type=request_timeout, default=120.0,
+                     help="Timeout in seconds for each model request (default 120)")
     run.add_argument("--model", default="Qwen3-VL-8B-Instruct")
     run.add_argument("--config", type=Path)
     run.add_argument("--config-overrides", default="{}")

@@ -2,6 +2,8 @@
 
 本分支默认运行 V9。可用 `--condition thermoharness_v4` 或 `--condition thermoharness_v8` 运行早期架构。V4 和 V8 仍有独立 Git 标签。
 
+[Qwen3.5-9B 四种方法对照与复测](evaluation/qwen35_9b.md) 覆盖全部问答和固定的 384 张定位测试图。相同样本上，V9 换用 9B 后的三项等权均值从 81.43% 变为 81.05%。下文另列 8B 在完整定位测试集上的结果。
+
 评测报告保留实测时的项目名称、运行参数、代码指纹、历史基线和样本统计。报告内的原始提交编号用于追溯当时的实验。当前快照的文件校验值见 [VERSION.json](VERSION.json)。RGB-Th 的 QAcc 按问题计分，SAcc 要求同一场景、条目和技能块内的问题全部答对。Ground 以原图上 IoU ≥ 0.5 为命中，弃答计错。
 
 ## V4 的推理过程
