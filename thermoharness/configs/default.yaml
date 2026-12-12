@@ -1,0 +1,12 @@
+condition: thermoharness_v4
+max_steps: 8
+b_vis: 3
+b_tok: 4096
+pruning: full
+fusion_mode: full_shafer
+tau_px: 4.0
+tau_k: 0.35
+tau_unc: 0.8
+guardrail_enabled: true
+save_thumbnails: false
+source_aware_thermal: true

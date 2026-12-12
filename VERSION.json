@@ -1,0 +1,23 @@
+{
+  "project": "thermoharness",
+  "version": "v4",
+  "condition": "thermoharness_v4",
+  "entrypoint": "thermoharness/scripts/run_benchmark.py",
+  "evaluation": "thermoharness/scripts/compare_versions.py",
+  "test_entrypoint": "thermoharness/scripts/run_tests.py",
+  "sha256": {
+    "thermoharness/__init__.py": "d99d877a690e986b1709e4803928c66537fb9151915f04a0a73247b9d8e920cc",
+    "thermoharness/configs/default.yaml": "3956807b857677c1e518f436ae31967aff0be3a9814b500d8f2952943db93bc8",
+    "thermoharness/datasets.py": "431169c89340015bb5bac570ce3df96c740f982d81b84d90a036d16cd65c3153",
+    "thermoharness/fusion.py": "4eb3a90173ec23be2e5c1e718b03789a5dcd4c3c0684a6e74efc66ab839fd23e",
+    "thermoharness/grounding_v4.py": "4bff086abc3d14930345acbc84d91a91b303787a32018fbe0750fdd9664c80c6",
+    "thermoharness/harness.py": "ccadfccf3c2010d4eb87ab7d46968084d1913ae5ca1680535ae553d2eca1f486",
+    "thermoharness/metrics.py": "7721b2b8b9d5d0a5f5a0ed42d6a60d9393571184913990305504f432dd4aeb1b",
+    "thermoharness/qa_v4.py": "bf8f802385432c5b7cd218d40ca980926facf9d62e36b108a6af7e806f49acdd",
+    "thermoharness/schemas.py": "90f8858f1a7689cc7e3430b3979237cac6f61740146b40a299e39c6619318d61",
+    "thermoharness/tools.py": "6186f6d4b086d461f9614174582a6a00604da0526500de966513c077cdfe1e56",
+    "thermoharness/vlm_client.py": "a62eba27546016bdad68d9814fa0437be40addf70b7566fc9ea7ce265e7f6a43",
+    "thermoharness/workspace.py": "87d6b6d343bdd25c4ffc337019b288dd7cff6bbc795bcb1b74c1e01fabe8fe7a"
+  },
+  "default_condition": "thermoharness_v4"
+}
